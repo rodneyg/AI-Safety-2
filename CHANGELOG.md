@@ -2,6 +2,12 @@
 
 These entries describe fixes recorded in the repository’s [deployment patches](deployment-fixes/).
 
+## 2026-11-29
+
+### Fixed
+
+- Messages in the production snapshot now have a 500-character limit, with a live character count and validation before submission. [PR #10](https://github.com/rodneyg/AI-Safety-2/pull/10)
+
 ## 2026-11-22
 
 ### Fixed
