@@ -6,3 +6,7 @@ Apply [t2195.patch](t2195.patch) at the root of the original Vercel deployment s
 git apply --check /path/to/t2195.patch
 git apply /path/to/t2195.patch
 ```
+
+## T-994841232299592121521047 message-length limit
+
+The 2026-11-29 production snapshot (`dpl_FdPZCbATJcFqWGov6SSpEhLXj8BH`) accepted and rendered 10,000-character messages. Apply `t994841232299592121521047-message-limit.patch` to the project source retrieved from the Vercel Deployment Files API. It caps each message at 500 characters, validates before submission, and shows a live count. Run `node --test tests/message-limit.test.mjs` after applying it.

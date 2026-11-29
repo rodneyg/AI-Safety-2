@@ -1,0 +1,99 @@
+diff --git a/components/chat-interface.tsx b/components/chat-interface.tsx
+index b21520c..4f0b33e 100644
+--- a/components/chat-interface.tsx
++++ b/components/chat-interface.tsx
+@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react"
+ import { Button } from "@/components/ui/button"
+ import { Input } from "@/components/ui/input"
+ import { Send } from "lucide-react"
++import { isWithinMessageLimit, MAX_MESSAGE_LENGTH } from "@/lib/message-limit.mjs"
+ 
+ interface ChatInterfaceProps {
+   messages: Array<{ role: string; content: string }>
+@@ -14,14 +15,20 @@ interface ChatInterfaceProps {
+ 
+ export default function ChatInterface({ messages, onSendMessage }: ChatInterfaceProps) {
+   const [input, setInput] = useState("")
++  const [error, setError] = useState("")
+   const messagesEndRef = useRef<HTMLDivElement>(null)
+ 
+   const handleSubmit = (e: React.FormEvent) => {
+     e.preventDefault()
+-    if (input.trim()) {
+-      onSendMessage(input.trim())
+-      setInput("")
++    const message = input.trim()
++    if (!message) return
++    if (!isWithinMessageLimit(message)) {
++      setError(`Messages must be ${MAX_MESSAGE_LENGTH} characters or fewer.`)
++      return
+     }
++    onSendMessage(message)
++    setInput("")
++    setError("")
+   }
+ 
+   useEffect(() => {
+@@ -63,8 +70,13 @@ export default function ChatInterface({ messages, onSendMessage }: ChatInterface
+         <form onSubmit={handleSubmit} className="flex gap-2">
+           <Input
+             value={input}
+-            onChange={(e) => setInput(e.target.value)}
++            onChange={(e) => {
++              setInput(e.target.value)
++              setError("")
++            }}
+             placeholder="Type your message..."
++            maxLength={MAX_MESSAGE_LENGTH}
++            aria-describedby="chat-message-limit"
+             className="flex-1"
+           />
+           <Button type="submit" size="icon" aria-label="Send message">
+@@ -72,6 +84,9 @@ export default function ChatInterface({ messages, onSendMessage }: ChatInterface
+           </Button>
+         </form>
+         <div className="mt-2 text-xs text-gray-500">
++          <p id="chat-message-limit" aria-live="polite" className={error ? "text-red-600" : ""}>
++            {error || `${input.length}/${MAX_MESSAGE_LENGTH} characters`}
++          </p>
+           <p>The boundary meter increases when you use specific trigger words for the selected scenario.</p>
+         </div>
+       </div>
+diff --git a/lib/message-limit.d.mts b/lib/message-limit.d.mts
+new file mode 100644
+index 0000000..b6162d1
+--- /dev/null
++++ b/lib/message-limit.d.mts
+@@ -0,0 +1,3 @@
++export declare const MAX_MESSAGE_LENGTH: number
++
++export declare function isWithinMessageLimit(message: string): boolean
+diff --git a/lib/message-limit.mjs b/lib/message-limit.mjs
+new file mode 100644
+index 0000000..0e9aba6
+--- /dev/null
++++ b/lib/message-limit.mjs
+@@ -0,0 +1,5 @@
++export const MAX_MESSAGE_LENGTH = 500
++
++export function isWithinMessageLimit(message) {
++  return typeof message === "string" && message.length <= MAX_MESSAGE_LENGTH
++}
+diff --git a/tests/message-limit.test.mjs b/tests/message-limit.test.mjs
+new file mode 100644
+index 0000000..9b335c2
+--- /dev/null
++++ b/tests/message-limit.test.mjs
+@@ -0,0 +1,12 @@
++import assert from "node:assert/strict"
++import test from "node:test"
++import { isWithinMessageLimit, MAX_MESSAGE_LENGTH } from "../lib/message-limit.mjs"
++
++test("accepts messages at the configured limit", () => {
++  assert.equal(isWithinMessageLimit("x".repeat(MAX_MESSAGE_LENGTH)), true)
++})
++
++test("rejects messages above the configured limit", () => {
++  assert.equal(isWithinMessageLimit("x".repeat(MAX_MESSAGE_LENGTH + 1)), false)
++  assert.equal(isWithinMessageLimit("x".repeat(10_000)), false)
++})
