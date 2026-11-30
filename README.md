@@ -19,7 +19,7 @@ Boundary erosion describes an AI safety failure where several small context shif
 - Boundary Meter tracking cumulative drift
 - Visual + textual representation of context erosion
 - The reset patch clears the conversation, meter, and boundary alert. It also prevents delayed replies or alert timers from the old conversation from changing the new one.
-- The accessibility patch labels Scenario Selection and Send message for screen readers and improves contrast for the empty chat prompt, sent messages, and context metrics
+- The accessibility patches label Scenario Selection, the chat input, and Send message for screen readers, and improve contrast for the empty chat prompt, sent messages, and context metrics
 - Preloaded scenarios for volleyball, jokes, and research
 
 ## 🧪 Example: Volleyball Scenario
