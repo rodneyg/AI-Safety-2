@@ -2,6 +2,12 @@
 
 These entries describe fixes recorded in the repository’s [deployment patches](deployment-fixes/).
 
+## 2026-11-30
+
+### Fixed
+
+- The production chat input now has an accessible name for screen readers. [PR #12](https://github.com/rodneyg/AI-Safety-2/pull/12)
+
 ## 2026-11-29
 
 ### Fixed
