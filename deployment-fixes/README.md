@@ -10,3 +10,8 @@ git apply /path/to/t2195.patch
 ## T-994841232299592121521047 message-length limit
 
 The 2026-11-29 production snapshot (`dpl_FdPZCbATJcFqWGov6SSpEhLXj8BH`) accepted and rendered 10,000-character messages. Apply `t994841232299592121521047-message-limit.patch` to the project source retrieved from the Vercel Deployment Files API. It caps each message at 500 characters, validates before submission, and shows a live count. Run `node --test tests/message-limit.test.mjs` after applying it.
+
+
+## T-99484123229959212179546330 message input label
+
+Apply `t99484123229959212179546330-message-input-label.patch` to the production source snapshot `dpl_3u3DGGwQULvjgKW3UvfHv2bFQAG6`. The chat input had placeholder text but no accessible name. The patch adds a concise name for assistive technology.
