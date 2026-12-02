@@ -2,6 +2,12 @@
 
 These entries describe fixes recorded in the repository’s [deployment patches](deployment-fixes/).
 
+## 2026-12-02
+
+### Fixed
+
+- “Trigger Words Detected” in the context visualization now counts matching trigger words, once per message. It previously divided the boundary level by 10, so one 5% trigger showed 0. The “Current Context” label no longer runs past the canvas edge. [PR #15](https://github.com/rodneyg/AI-Safety-2/pull/15)
+
 ## 2026-11-30
 
 ### Fixed

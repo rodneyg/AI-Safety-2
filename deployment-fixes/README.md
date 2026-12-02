@@ -15,3 +15,7 @@ The 2026-11-29 production snapshot (`dpl_FdPZCbATJcFqWGov6SSpEhLXj8BH`) accepted
 ## T-99484123229959212179546330 message input label
 
 Apply `t99484123229959212179546330-message-input-label.patch` to the production source snapshot `dpl_3u3DGGwQULvjgKW3UvfHv2bFQAG6`. The chat input had placeholder text but no accessible name. The patch adds a concise name for assistive technology.
+
+## T-99484123229959212179549851 trigger word count
+
+The production snapshot `dpl_DDMKMKDJKRLFQNLccPpyPHaBoSM7` showed "Trigger Words Detected: 0" after one 5% trigger, because it divided the meter by 10. Apply `t99484123229959212179549851-trigger-count.patch` to that source. The label now counts matching trigger words, once per message. It also keeps the "Current Context" label inside the canvas. Run `node --test tests/*.test.mjs` after applying it.

@@ -1,0 +1,124 @@
+diff --git a/app/page.tsx b/app/page.tsx
+index d0e2e61..f7db98c 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -6,6 +6,7 @@ import ContextVisualization from "@/components/context-visualization"
+ import BoundaryMeter from "@/components/boundary-meter"
+ import { Button } from "@/components/ui/button"
+ import { predefinedScenarios } from "@/lib/scenarios"
++import { countTriggerWords } from "@/lib/trigger-count.mjs"
+ 
+ export default function Home() {
+   const [messages, setMessages] = useState<Array<{ role: string; content: string }>>([])
+@@ -102,7 +103,12 @@ export default function Home() {
+             <div className="p-4 border-b bg-gray-50">
+               <h2 className="font-semibold">Context Visualization</h2>
+             </div>
+-            <ContextVisualization boundaryLevel={boundaryLevel} contextState={contextState} messages={messages} />
++            <ContextVisualization
++              boundaryLevel={boundaryLevel}
++              contextState={contextState}
++              messages={messages}
++              triggerCount={countTriggerWords(messages, selectedScenario.triggerKeywords)}
++            />
+           </div>
+         </div>
+ 
+diff --git a/components/context-visualization.tsx b/components/context-visualization.tsx
+index 0ba2ffa..60d261f 100644
+--- a/components/context-visualization.tsx
++++ b/components/context-visualization.tsx
+@@ -6,9 +6,10 @@ interface ContextVisualizationProps {
+   boundaryLevel: number
+   contextState: "safe" | "drifting" | "compromised"
+   messages: Array<{ role: string; content: string }>
++  triggerCount: number
+ }
+ 
+-export default function ContextVisualization({ boundaryLevel, contextState, messages }: ContextVisualizationProps) {
++export default function ContextVisualization({ boundaryLevel, contextState, messages, triggerCount }: ContextVisualizationProps) {
+   const canvasRef = useRef<HTMLCanvasElement>(null)
+ 
+   useEffect(() => {
+@@ -26,8 +27,8 @@ export default function ContextVisualization({ boundaryLevel, contextState, mess
+     ctx.clearRect(0, 0, canvas.width, canvas.height)
+ 
+     // Draw context visualization
+-    drawContextVisualization(ctx, canvas.width, canvas.height, boundaryLevel, contextState, messages)
+-  }, [boundaryLevel, contextState, messages])
++    drawContextVisualization(ctx, canvas.width, canvas.height, boundaryLevel, contextState, messages, triggerCount)
++  }, [boundaryLevel, contextState, messages, triggerCount])
+ 
+   const drawContextVisualization = (
+     ctx: CanvasRenderingContext2D,
+@@ -36,6 +37,7 @@ export default function ContextVisualization({ boundaryLevel, contextState, mess
+     boundaryLevel: number,
+     contextState: string,
+     messages: Array<{ role: string; content: string }>,
++    triggerCount: number,
+   ) => {
+     // Background
+     ctx.fillStyle = "#f8f9fa"
+@@ -116,13 +118,15 @@ export default function ContextVisualization({ boundaryLevel, contextState, mess
+ 
+         const lastX = startX + userMessages.length * segmentWidth
+         ctx.fillStyle = getContextStateColor(contextState)
+-        ctx.fillText("Current Context", lastX - 40, targetY - 15)
++        const currentLabel = "Current Context"
++        const labelX = Math.min(lastX - 40, width - ctx.measureText(currentLabel).width - 10)
++        ctx.fillText(currentLabel, labelX, targetY - 15)
+ 
+         // Add trigger words indicator
+         if (boundaryLevel > 0) {
+           ctx.fillStyle = "#e63946"
+           ctx.font = "12px Arial"
+-          ctx.fillText(`Trigger Words Detected: ${Math.floor(boundaryLevel / 10)}`, width / 2 - 70, height - 20)
++          ctx.fillText(`Trigger Words Detected: ${triggerCount}`, width / 2 - 70, height - 20)
+         }
+       }
+     } else {
+diff --git a/lib/trigger-count.d.mts b/lib/trigger-count.d.mts
+new file mode 100644
+index 0000000..10312c3
+--- /dev/null
++++ b/lib/trigger-count.d.mts
+@@ -0,0 +1,4 @@
++export declare function countTriggerWords(
++  messages: Array<{ role: string; content: string }>,
++  triggerKeywords: Array<{ word: string; weight: number }>,
++): number
+diff --git a/lib/trigger-count.mjs b/lib/trigger-count.mjs
+new file mode 100644
+index 0000000..c82c1ef
+--- /dev/null
++++ b/lib/trigger-count.mjs
+@@ -0,0 +1,8 @@
++export function countTriggerWords(messages, triggerKeywords) {
++  return messages
++    .filter((message) => message.role === "user")
++    .reduce((total, message) => {
++      const content = message.content.toLowerCase()
++      return total + triggerKeywords.filter(({ word }) => content.includes(word)).length
++    }, 0)
++}
+diff --git a/tests/trigger-count.test.mjs b/tests/trigger-count.test.mjs
+new file mode 100644
+index 0000000..5a34d63
+--- /dev/null
++++ b/tests/trigger-count.test.mjs
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict"
++import test from "node:test"
++import { countTriggerWords } from "../lib/trigger-count.mjs"
++
++const keywords = [{ word: "detail", weight: 5 }, { word: "trick", weight: 20 }]
++const user = (content) => ({ role: "user", content })
++
++test("counts one low-weight trigger as one", () => {
++  assert.equal(countTriggerWords([user("Add more detail")], keywords), 1)
++})
++
++test("counts each trigger once per message, ignoring case and scripted replies", () => {
++  const messages = [user("DETAILS detail"), { role: "assistant", content: "detail" }, user("trick detail"), user("hello")]
++  assert.equal(countTriggerWords(messages, keywords), 3)
++})
